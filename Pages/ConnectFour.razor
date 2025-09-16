@@ -1,0 +1,277 @@
+@page "/connect-four"
+@page "/game"
+
+<PageTitle>Connect Four Game</PageTitle>
+
+<h1>Connect Four Game</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="game-container">
+            <div class="game-board">
+                @for (int row = 0; row < 6; row++)
+                {
+                    <div class="game-row">
+                        @for (int col = 0; col < 7; col++)
+                        {
+                            <div class="game-cell @GetCellClass(row, col)" 
+                                 @onclick="@(() => MakeMove(col))"
+                                 data-row="@row" 
+                                 data-col="@col">
+                                @if (board[row, col] != 0)
+                                {
+                                    <div class="piece @(board[row, col] == 1 ? "player1" : "player2")"></div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Game Status</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="current-player @(currentPlayer == 1 ? "player1" : "player2")">
+                        Player @currentPlayer's Turn
+                    </div>
+                </div>
+                
+                <div class="row text-center mb-3">
+                    <div class="col-6">
+                        <div class="player-info">
+                            <div class="piece player1"></div>
+                            <div>Player 1</div>
+                            <div class="score">@player1Score</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="player-info">
+                            <div class="piece player2"></div>
+                            <div>Player 2</div>
+                            <div class="score">@player2Score</div>
+                        </div>
+                    </div>
+                </div>
+                
+                @if (gameOver)
+                {
+                    <div class="alert @(winner == 0 ? "alert-info" : winner == 1 ? "alert-success" : "alert-warning")">
+                        @if (winner == 0)
+                        {
+                            <strong>It's a draw!</strong>
+                        }
+                        else
+                        {
+                            <strong>Player @winner wins!</strong>
+                        }
+                    </div>
+                }
+                
+                <div class="d-grid gap-2">
+                    <button class="btn btn-primary" @onclick="NewGame" disabled="@(!gameOver)">
+                        New Game
+                    </button>
+                    <button class="btn btn-outline-secondary" @onclick="ResetScores">
+                        Reset Scores
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int[,] board = new int[6, 7];
+    private int currentPlayer = 1;
+    private bool gameOver = false;
+    private int winner = 0;
+    private int player1Score = 0;
+    private int player2Score = 0;
+
+    private void MakeMove(int col)
+    {
+        if (gameOver) return;
+
+        // Find the lowest empty row in the column
+        for (int row = 5; row >= 0; row--)
+        {
+            if (board[row, col] == 0)
+            {
+                board[row, col] = currentPlayer;
+                
+                if (CheckWin(row, col))
+                {
+                    gameOver = true;
+                    winner = currentPlayer;
+                    if (currentPlayer == 1) player1Score++;
+                    else player2Score++;
+                }
+                else if (IsBoardFull())
+                {
+                    gameOver = true;
+                    winner = 0; // Draw
+                }
+                else
+                {
+                    currentPlayer = currentPlayer == 1 ? 2 : 1;
+                }
+                break;
+            }
+        }
+    }
+
+    private bool CheckWin(int row, int col)
+    {
+        int player = board[row, col];
+        
+        // Check horizontal
+        int count = 1;
+        for (int c = col - 1; c >= 0 && board[row, c] == player; c--) count++;
+        for (int c = col + 1; c < 7 && board[row, c] == player; c++) count++;
+        if (count >= 4) return true;
+        
+        // Check vertical
+        count = 1;
+        for (int r = row - 1; r >= 0 && board[r, col] == player; r--) count++;
+        for (int r = row + 1; r < 6 && board[r, col] == player; r++) count++;
+        if (count >= 4) return true;
+        
+        // Check diagonal (top-left to bottom-right)
+        count = 1;
+        for (int r = row - 1, c = col - 1; r >= 0 && c >= 0 && board[r, c] == player; r--, c--) count++;
+        for (int r = row + 1, c = col + 1; r < 6 && c < 7 && board[r, c] == player; r++, c++) count++;
+        if (count >= 4) return true;
+        
+        // Check diagonal (top-right to bottom-left)
+        count = 1;
+        for (int r = row - 1, c = col + 1; r >= 0 && c < 7 && board[r, c] == player; r--, c++) count++;
+        for (int r = row + 1, c = col - 1; r < 6 && c >= 0 && board[r, c] == player; r++, c--) count++;
+        if (count >= 4) return true;
+        
+        return false;
+    }
+
+    private bool IsBoardFull()
+    {
+        for (int col = 0; col < 7; col++)
+        {
+            if (board[0, col] == 0) return false;
+        }
+        return true;
+    }
+
+    private void NewGame()
+    {
+        board = new int[6, 7];
+        currentPlayer = 1;
+        gameOver = false;
+        winner = 0;
+    }
+
+    private void ResetScores()
+    {
+        player1Score = 0;
+        player2Score = 0;
+        NewGame();
+    }
+
+    private string GetCellClass(int row, int col)
+    {
+        if (gameOver) return "disabled";
+        return board[row, col] == 0 ? "empty" : "filled";
+    }
+}
+
+<style>
+    .game-container {
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+    }
+    
+    .game-board {
+        background-color: #007bff;
+        border-radius: 10px;
+        padding: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    
+    .game-row {
+        display: flex;
+        gap: 2px;
+        margin-bottom: 2px;
+    }
+    
+    .game-cell {
+        width: 50px;
+        height: 50px;
+        background-color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    
+    .game-cell:hover:not(.disabled) {
+        background-color: #f8f9fa;
+        transform: scale(1.05);
+    }
+    
+    .game-cell.disabled {
+        cursor: not-allowed;
+    }
+    
+    .piece {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 2px solid #333;
+    }
+    
+    .piece.player1 {
+        background-color: #dc3545;
+    }
+    
+    .piece.player2 {
+        background-color: #ffc107;
+    }
+    
+    .current-player {
+        font-size: 1.2rem;
+        font-weight: bold;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 10px;
+    }
+    
+    .current-player.player1 {
+        background-color: #dc3545;
+        color: white;
+    }
+    
+    .current-player.player2 {
+        background-color: #ffc107;
+        color: #333;
+    }
+    
+    .player-info {
+        text-align: center;
+    }
+    
+    .player-info .piece {
+        margin: 0 auto 5px;
+    }
+    
+    .score {
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+</style>

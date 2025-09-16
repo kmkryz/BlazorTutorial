@@ -1,0 +1,204 @@
+@page "/javascript-interop"
+@inject IJSRuntime JSRuntime
+
+<PageTitle>JavaScript Interop</PageTitle>
+
+<h1>JavaScript Interop Demo</h1>
+
+<p>This component demonstrates how to interact with JavaScript from Blazor components.</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Browser APIs</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <button class="btn btn-primary" @onclick="ShowAlert">Show Alert</button>
+                    <button class="btn btn-success" @onclick="ShowConfirm">Show Confirm</button>
+                    <button class="btn btn-warning" @onclick="ShowPrompt">Show Prompt</button>
+                </div>
+
+                <div class="mb-3">
+                    <button class="btn btn-info" @onclick="GetWindowSize">Get Window Size</button>
+                    <button class="btn btn-secondary" @onclick="GetUserAgent">Get User Agent</button>
+                </div>
+
+                <div class="mb-3">
+                    <button class="btn btn-dark" @onclick="ScrollToTop">Scroll to Top</button>
+                    <button class="btn btn-outline-primary" @onclick="ScrollToBottom">Scroll to Bottom</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>DOM Manipulation</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <button class="btn btn-primary" @onclick="ChangeTitle">Change Page Title</button>
+                    <button class="btn btn-success" @onclick="ChangeBackgroundColor">Change Background</button>
+                </div>
+
+                <div class="mb-3">
+                    <button class="btn btn-warning" @onclick="ShowElementInfo">Show Element Info</button>
+                    <button class="btn btn-info" @onclick="AnimateElement">Animate Element</button>
+                </div>
+
+                <div class="mb-3">
+                    <input type="text" class="form-control" @bind="customMessage" placeholder="Enter custom message" />
+                    <button class="btn btn-secondary mt-2" @onclick="ShowCustomMessage">Show Custom Message</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Results</h5>
+            </div>
+            <div class="card-body">
+                @if (!string.IsNullOrEmpty(resultMessage))
+                {
+                    <div class="alert alert-info">
+                        <strong>Result:</strong> @resultMessage
+                    </div>
+                }
+
+                <div id="demo-element" class="p-3 bg-light border rounded">
+                    <h6>This is a demo element for manipulation</h6>
+                    <p>Click the buttons above to see JavaScript interop in action!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>JavaScript Functions</h5>
+            </div>
+            <div class="card-body">
+                <p>The following JavaScript functions are available for interop:</p>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Browser APIs:</h6>
+                        <ul class="list-unstyled">
+                            <li><code>window.alert()</code> - Show alert dialog</li>
+                            <li><code>window.confirm()</code> - Show confirmation dialog</li>
+                            <li><code>window.prompt()</code> - Show prompt dialog</li>
+                            <li><code>window.innerWidth/innerHeight</code> - Get window size</li>
+                            <li><code>navigator.userAgent</code> - Get user agent</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>DOM Manipulation:</h6>
+                        <ul class="list-unstyled">
+                            <li><code>document.title</code> - Change page title</li>
+                            <li><code>document.body.style</code> - Change styles</li>
+                            <li><code>element.scrollIntoView()</code> - Scroll to element</li>
+                            <li><code>element.offsetWidth/offsetHeight</code> - Get element size</li>
+                            <li><code>element.animate()</code> - Animate elements</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string resultMessage = "";
+    private string customMessage = "";
+
+    private async Task ShowAlert()
+    {
+        await JSRuntime.InvokeVoidAsync("alert", "Hello from Blazor!");
+        resultMessage = "Alert shown successfully";
+    }
+
+    private async Task ShowConfirm()
+    {
+        var result = await JSRuntime.InvokeAsync<bool>("confirm", "Do you want to continue?");
+        resultMessage = $"Confirm result: {result}";
+    }
+
+    private async Task ShowPrompt()
+    {
+        var result = await JSRuntime.InvokeAsync<string>("prompt", "Enter your name:", "Default Name");
+        resultMessage = $"Prompt result: {result ?? "Cancelled"}";
+    }
+
+    private async Task GetWindowSize()
+    {
+        var width = await JSRuntime.InvokeAsync<int>("getWindowWidth");
+        var height = await JSRuntime.InvokeAsync<int>("getWindowHeight");
+        resultMessage = $"Window size: {width}x{height}";
+    }
+
+    private async Task GetUserAgent()
+    {
+        var userAgent = await JSRuntime.InvokeAsync<string>("getUserAgent");
+        resultMessage = $"User Agent: {userAgent}";
+    }
+
+    private async Task ScrollToTop()
+    {
+        await JSRuntime.InvokeVoidAsync("scrollToTop");
+        resultMessage = "Scrolled to top";
+    }
+
+    private async Task ScrollToBottom()
+    {
+        await JSRuntime.InvokeVoidAsync("scrollToBottom");
+        resultMessage = "Scrolled to bottom";
+    }
+
+    private async Task ChangeTitle()
+    {
+        await JSRuntime.InvokeVoidAsync("changeTitle", "New Title from Blazor!");
+        resultMessage = "Page title changed";
+    }
+
+    private async Task ChangeBackgroundColor()
+    {
+        var colors = new[] { "#f8f9fa", "#e9ecef", "#dee2e6", "#ced4da" };
+        var randomColor = colors[new Random().Next(colors.Length)];
+        await JSRuntime.InvokeVoidAsync("changeBackgroundColor", randomColor);
+        resultMessage = $"Background color changed to {randomColor}";
+    }
+
+    private async Task ShowElementInfo()
+    {
+        var info = await JSRuntime.InvokeAsync<string>("getElementInfo", "demo-element");
+        resultMessage = $"Element info: {info}";
+    }
+
+    private async Task AnimateElement()
+    {
+        await JSRuntime.InvokeVoidAsync("animateElement", "demo-element");
+        resultMessage = "Element animated";
+    }
+
+    private async Task ShowCustomMessage()
+    {
+        if (!string.IsNullOrEmpty(customMessage))
+        {
+            await JSRuntime.InvokeVoidAsync("alert", customMessage);
+            resultMessage = $"Custom message shown: {customMessage}";
+        }
+        else
+        {
+            resultMessage = "Please enter a custom message first";
+        }
+    }
+}

@@ -1,0 +1,20 @@
+<div class="card mb-3">
+    <div class="card-header">
+        <h6 class="mb-0">@Title</h6>
+    </div>
+    <div class="card-body">
+        @Content
+    </div>
+    @if (!string.IsNullOrEmpty(Footer))
+    {
+        <div class="card-footer text-muted">
+            @Footer
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Content { get; set; } = "";
+    [Parameter] public string Footer { get; set; } = "";
+}

@@ -1,0 +1,64 @@
+@page "/products"
+@page "/products/catalog"
+@layout ProductLayout
+@inject DataService DataService
+
+<PageTitle>Products</PageTitle>
+
+<h1><i class="bi bi-shop"></i> Pizza Menu & Product Catalog</h1>
+<p class="lead">Choose from our delicious selection of pizzas and other products!</p>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Categories</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    <NavLink class="list-group-item list-group-item-action" href="/products/electronics">
+                        Electronics
+                    </NavLink>
+                    <NavLink class="list-group-item list-group-item-action" href="/products/clothing">
+                        Clothing
+                    </NavLink>
+                    <NavLink class="list-group-item list-group-item-action" href="/products/books">
+                        Books
+                    </NavLink>
+                    <NavLink class="list-group-item list-group-item-action" href="/products/home">
+                        Home & Garden
+                    </NavLink>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-9">
+        <div class="row">
+            @foreach (var product in products)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@product.Name</h5>
+                            <p class="card-text">@product.Description</p>
+                            <p class="card-text">
+                                <strong>Price:</strong> @product.GetFormattedPrice()
+                            </p>
+                            <a href="/products/@product.Id" class="btn btn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Product> products = new();
+
+    protected override void OnInitialized()
+    {
+        products = DataService.GetProducts();
+    }
+}

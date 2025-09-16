@@ -1,0 +1,42 @@
+@typeparam TItem
+
+<div class="card @CardClass">
+    @if (Header != null)
+    {
+        <div class="card-header">
+            @Header
+        </div>
+    }
+    
+    <div class="card-body">
+        @if (Body != null)
+        {
+            @Body
+        }
+        else if (Items != null)
+        {
+            @foreach (var item in Items)
+            {
+                <div class="mb-2">
+                    @ItemTemplate(item)
+                </div>
+            }
+        }
+    </div>
+    
+    @if (Footer != null)
+    {
+        <div class="card-footer">
+            @Footer
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public RenderFragment? Header { get; set; }
+    [Parameter] public RenderFragment? Body { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+    [Parameter] public RenderFragment<TItem> ItemTemplate { get; set; } = default!;
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+    [Parameter] public string CardClass { get; set; } = "";
+}

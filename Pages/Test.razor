@@ -1,0 +1,19 @@
+@page "/test"
+
+<PageTitle>Test Page</PageTitle>
+
+<h1>Test Page</h1>
+<p>If you can see this, Blazor is working!</p>
+<p>Current time: @DateTime.Now</p>
+
+<button @onclick="IncrementCount" class="btn btn-primary">Click me</button>
+<p>Count: @count</p>
+
+@code {
+    private int count = 0;
+
+    private void IncrementCount()
+    {
+        count++;
+    }
+}

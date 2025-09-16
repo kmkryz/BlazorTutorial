@@ -1,0 +1,124 @@
+@page "/reusable-components"
+
+<PageTitle>Reusable Components</PageTitle>
+
+<h1>Reusable Components Demo</h1>
+
+<p>This component demonstrates how to create and use reusable components in Blazor.</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Alert Component</h5>
+            </div>
+            <div class="card-body">
+                <AlertComponent Type="AlertComponent.AlertType.Success" Message="This is a success message!" />
+                <AlertComponent Type="AlertComponent.AlertType.Warning" Message="This is a warning message!" />
+                <AlertComponent Type="AlertComponent.AlertType.Danger" Message="This is an error message!" />
+                <AlertComponent Type="AlertComponent.AlertType.Info" Message="This is an info message!" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Card Component</h5>
+            </div>
+            <div class="card-body">
+                <CardComponent Title="Sample Card"
+                    Content="This is a reusable card component with customizable content." />
+                <CardComponent Title="Another Card"
+                    Content="You can use this component anywhere in your application." />
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>User Card Component</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    @foreach (var user in users)
+                    {
+                        <div class="col-md-6 mb-3">
+                            <UserCardComponent User="@user" OnUserSelected="HandleUserSelected" />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Selected User</h5>
+            </div>
+            <div class="card-body">
+                @if (selectedUser != null)
+                {
+                    <div class="alert alert-success">
+                        <strong>Selected:</strong> @selectedUser.Name<br>
+                        <strong>Email:</strong> @selectedUser.Email<br>
+                        <strong>Department:</strong> @selectedUser.Department
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Click on a user card to select them</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Counter Component</h5>
+            </div>
+            <div class="card-body">
+                <p>Multiple instances of the same counter component:</p>
+                <div class="row">
+                    <div class="col-md-4">
+                        <CounterComponent Title="Counter 1" />
+                    </div>
+                    <div class="col-md-4">
+                        <CounterComponent Title="Counter 2" />
+                    </div>
+                    <div class="col-md-4">
+                        <CounterComponent Title="Counter 3" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<User> users = new();
+    private User? selectedUser;
+
+    protected override void OnInitialized()
+    {
+        users = new List<User>
+{
+new User { Id = 1, Name = "John Doe", Email = "john@example.com", Department = "Engineering" },
+new User { Id = 2, Name = "Jane Smith", Email = "jane@example.com", Department = "Marketing" },
+new User { Id = 3, Name = "Bob Johnson", Email = "bob@example.com", Department = "Sales" },
+new User { Id = 4, Name = "Alice Brown", Email = "alice@example.com", Department = "HR" }
+};
+    }
+
+    private void HandleUserSelected(User user)
+    {
+        selectedUser = user;
+    }
+}

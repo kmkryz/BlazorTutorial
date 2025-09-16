@@ -1,0 +1,84 @@
+@page "/admin/settings"
+@layout AdminLayout
+
+<PageTitle>Admin - Settings</PageTitle>
+
+<h1>System Settings</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">General Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="siteName" class="form-label">Site Name</label>
+                    <input type="text" class="form-control" id="siteName" value="Blazor Tutorial App" />
+                </div>
+                <div class="mb-3">
+                    <label for="siteDescription" class="form-label">Site Description</label>
+                    <textarea class="form-control" id="siteDescription" rows="3">A comprehensive Blazor tutorial application</textarea>
+                </div>
+                <button class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Email Settings</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label for="smtpServer" class="form-label">SMTP Server</label>
+                    <input type="text" class="form-control" id="smtpServer" value="smtp.example.com" />
+                </div>
+                <div class="mb-3">
+                    <label for="smtpPort" class="form-label">SMTP Port</label>
+                    <input type="number" class="form-control" id="smtpPort" value="587" />
+                </div>
+                <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="enableSSL" checked />
+                        <label class="form-check-label" for="enableSSL">
+                            Enable SSL
+                        </label>
+                    </div>
+                </div>
+                <button class="btn btn-primary">Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">System Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <strong>Application Version:</strong><br>
+                        <span class="text-muted">1.0.0</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Last Updated:</strong><br>
+                        <span class="text-muted">@DateTime.Now.ToString("MMM dd, yyyy")</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Database Status:</strong><br>
+                        <span class="text-success">Connected</span>
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Cache Status:</strong><br>
+                        <span class="text-success">Active</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

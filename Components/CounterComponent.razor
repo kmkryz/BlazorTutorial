@@ -1,0 +1,35 @@
+<div class="card">
+    <div class="card-header">
+        <h6 class="mb-0">@Title</h6>
+    </div>
+    <div class="card-body text-center">
+        <h3 class="text-primary">@currentCount</h3>
+        <div class="btn-group" role="group">
+            <button class="btn btn-outline-primary" @onclick="IncrementCount">+</button>
+            <button class="btn btn-outline-secondary" @onclick="DecrementCount">-</button>
+            <button class="btn btn-outline-danger" @onclick="ResetCount">Reset</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Counter";
+
+    private int currentCount = 0;
+
+    private void IncrementCount()
+    {
+        currentCount++;
+    }
+
+    private void DecrementCount()
+    {
+        if (currentCount > 0)
+            currentCount--;
+    }
+
+    private void ResetCount()
+    {
+        currentCount = 0;
+    }
+}

@@ -1,0 +1,114 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+
+<div class="product-layout d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/products">Product Catalog</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#productNavbar">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="productNavbar">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/products" Match="NavLinkMatch.All">
+                            All Products
+                        </NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/products/electronics">
+                            Electronics
+                        </NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/products/clothing">
+                            Clothing
+                        </NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/products/books">
+                            Books
+                        </NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/products/home">
+                            Home & Garden
+                        </NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/search">
+                            Search
+                        </NavLink>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Back to Main Site</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container-fluid flex-grow-1">
+        <Breadcrumb Items="@GetBreadcrumbItems()" />
+        @Body
+    </div>
+    
+    <Footer />
+</div>
+
+@code {
+    private List<Breadcrumb.BreadcrumbItem> GetBreadcrumbItems()
+    {
+        var items = new List<Breadcrumb.BreadcrumbItem>();
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var segments = uri.LocalPath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        // Always start with home
+        items.Add(new Breadcrumb.BreadcrumbItem 
+        { 
+            Text = "Home", 
+            Url = "/", 
+            IsActive = segments.Length == 0 
+        });
+
+        if (segments.Length > 0)
+        {
+            // Add products breadcrumb
+            if (segments[0] == "products")
+            {
+                items.Add(new Breadcrumb.BreadcrumbItem 
+                { 
+                    Text = "Products", 
+                    Url = "/products", 
+                    IsActive = segments.Length == 1 
+                });
+
+                if (segments.Length > 1)
+                {
+                    // Add category breadcrumb
+                    var category = segments[1];
+                    var categoryName = char.ToUpper(category[0]) + category.Substring(1);
+                    items.Add(new Breadcrumb.BreadcrumbItem 
+                    { 
+                        Text = categoryName, 
+                        Url = $"/products/{category}", 
+                        IsActive = segments.Length == 2 
+                    });
+                }
+            }
+            else if (segments[0] == "search")
+            {
+                items.Add(new Breadcrumb.BreadcrumbItem 
+                { 
+                    Text = "Search", 
+                    Url = "/search", 
+                    IsActive = true 
+                });
+            }
+        }
+
+        return items;
+    }
+}

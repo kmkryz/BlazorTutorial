@@ -1,0 +1,140 @@
+@page "/routing-demo"
+@page "/routing-demo/{Id:int}"
+
+<PageTitle>Routing Demo</PageTitle>
+
+<h1>Routing Demo</h1>
+
+<p>This component demonstrates Blazor routing with parameters.</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Route Parameters</h5>
+            </div>
+            <div class="card-body">
+                @if (Id.HasValue)
+                {
+                    <div class="alert alert-success">
+                        <strong>Route Parameter Received:</strong> @Id
+                    </div>
+                    <p>You navigated to this page with ID: <code>@Id</code></p>
+                }
+                else
+                {
+                    <div class="alert alert-info">
+                        <strong>No Route Parameter</strong>
+                    </div>
+                    <p>No ID parameter was provided in the route.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Navigation Examples</h5>
+            </div>
+            <div class="card-body">
+                <p>Try these links to see routing in action:</p>
+                <div class="list-group">
+                    <a href="/routing-demo" class="list-group-item list-group-item-action">
+                        <i class="bi bi-link-45deg"></i> /routing-demo
+                    </a>
+                    <a href="/routing-demo/1" class="list-group-item list-group-item-action">
+                        <i class="bi bi-link-45deg"></i> /routing-demo/1
+                    </a>
+                    <a href="/routing-demo/42" class="list-group-item list-group-item-action">
+                        <i class="bi bi-link-45deg"></i> /routing-demo/42
+                    </a>
+                    <a href="/routing-demo/999" class="list-group-item list-group-item-action">
+                        <i class="bi bi-link-45deg"></i> /routing-demo/999
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Programmatic Navigation</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Navigate with ID:</h6>
+                        <div class="input-group mb-3">
+                            <input type="number" class="form-control" @bind="navigationId" placeholder="Enter ID" />
+                            <button class="btn btn-primary" @onclick="@(() => NavigateToId())">Navigate</button>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Quick Navigation:</h6>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-outline-primary" @onclick="@(() => NavigateToId(1))">ID: 1</button>
+                            <button class="btn btn-outline-primary" @onclick="@(() => NavigateToId(5))">ID: 5</button>
+                            <button class="btn btn-outline-primary" @onclick="@(() => NavigateToId(10))">ID: 10</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Route Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Current Route:</strong><br>
+                        <code>@GetCurrentRoute()</code>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Route Parameters:</strong><br>
+                        <code>Id = @(Id?.ToString() ?? "null")</code>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Component State:</strong><br>
+                        <span class="badge @(Id.HasValue ? "bg-success" : "bg-secondary")">
+                            @(Id.HasValue ? "Parameter Present" : "No Parameter")
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private int navigationId = 1;
+
+    private void NavigateToId(int? id = null)
+    {
+        var targetId = id ?? navigationId;
+        if (targetId > 0)
+        {
+            // In a real application, you would use NavigationManager
+            // For this demo, we'll show the URL that would be navigated to
+            var url = $"/routing-demo/{targetId}";
+            // You can manually navigate to this URL to see the parameter in action
+        }
+    }
+
+    private string GetCurrentRoute()
+    {
+        return Id.HasValue ? $"/routing-demo/{Id}" : "/routing-demo";
+    }
+}

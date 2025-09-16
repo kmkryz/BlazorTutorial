@@ -1,0 +1,194 @@
+@page "/forms-validation"
+
+<PageTitle>Forms & Validation</PageTitle>
+
+<h1>Forms & Validation Demo</h1>
+
+<p>This component demonstrates form handling and validation in Blazor.</p>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>User Registration Form</h5>
+            </div>
+            <div class="card-body">
+                <EditForm Model="@userModel" OnValidSubmit="HandleValidSubmit" OnInvalidSubmit="HandleInvalidSubmit">
+                    <DataAnnotationsValidator />
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">First Name *</label>
+                                <InputText @bind-Value="userModel.FirstName" class="form-control"
+                                    placeholder="Enter first name" />
+                                <ValidationMessage For="@(() => userModel.FirstName)" class="text-danger" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Last Name *</label>
+                                <InputText @bind-Value="userModel.LastName" class="form-control"
+                                    placeholder="Enter last name" />
+                                <ValidationMessage For="@(() => userModel.LastName)" class="text-danger" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email Address *</label>
+                        <InputText @bind-Value="userModel.Email" class="form-control"
+                            placeholder="Enter email address" />
+                        <ValidationMessage For="@(() => userModel.Email)" class="text-danger" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <InputText @bind-Value="userModel.PhoneNumber" class="form-control"
+                            placeholder="Enter phone number" />
+                        <ValidationMessage For="@(() => userModel.PhoneNumber)" class="text-danger" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Age *</label>
+                        <InputNumber @bind-Value="userModel.Age" class="form-control" placeholder="Enter age" />
+                        <ValidationMessage For="@(() => userModel.Age)" class="text-danger" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Department</label>
+                        <InputSelect @bind-Value="userModel.Department" class="form-control">
+                            <option value="">Select Department</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Sales">Sales</option>
+                            <option value="HR">Human Resources</option>
+                            <option value="Finance">Finance</option>
+                        </InputSelect>
+                        <ValidationMessage For="@(() => userModel.Department)" class="text-danger" />
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <InputCheckbox @bind-Value="userModel.AcceptTerms" class="form-check-input" />
+                            <label class="form-check-label">
+                                I accept the terms and conditions *
+                            </label>
+                        </div>
+                        <ValidationMessage For="@(() => userModel.AcceptTerms)" class="text-danger" />
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <button type="button" class="btn btn-secondary me-md-2" @onclick="ResetForm">Reset</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                </EditForm>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Form Status</h5>
+            </div>
+            <div class="card-body">
+                @if (isValid)
+                {
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle"></i> Form is valid
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> Form has validation errors
+                    </div>
+                }
+
+                <div class="mt-3">
+                    <h6>Last Submission:</h6>
+                    @if (lastSubmission != null)
+                    {
+                        <div class="alert alert-info">
+                            <strong>Success!</strong><br>
+                            User: @lastSubmission.FirstName @lastSubmission.LastName<br>
+                            Email: @lastSubmission.Email<br>
+                            Department: @lastSubmission.Department
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted">No submissions yet</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Validation Rules</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Required Fields:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-asterisk text-danger"></i> First Name</li>
+                            <li><i class="bi bi-asterisk text-danger"></i> Last Name</li>
+                            <li><i class="bi bi-asterisk text-danger"></i> Email Address</li>
+                            <li><i class="bi bi-asterisk text-danger"></i> Age</li>
+                            <li><i class="bi bi-asterisk text-danger"></i> Terms Acceptance</li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Validation Rules:</h6>
+                        <ul class="list-unstyled">
+                            <li><i class="bi bi-check-circle text-success"></i> Email must be valid format</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Age must be between 18 and 100</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Phone number must be valid format</li>
+                            <li><i class="bi bi-check-circle text-success"></i> Names must be 2-50 characters</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private UserRegistrationModel userModel = new();
+    private bool isValid = false;
+    private UserRegistrationModel? lastSubmission;
+
+    private void HandleValidSubmit()
+    {
+        isValid = true;
+        lastSubmission = new UserRegistrationModel
+        {
+            FirstName = userModel.FirstName,
+            LastName = userModel.LastName,
+            Email = userModel.Email,
+            PhoneNumber = userModel.PhoneNumber,
+            Age = userModel.Age,
+            Department = userModel.Department,
+            AcceptTerms = userModel.AcceptTerms
+        };
+    }
+
+    private void HandleInvalidSubmit()
+    {
+        isValid = false;
+    }
+
+    private void ResetForm()
+    {
+        userModel = new UserRegistrationModel();
+        isValid = false;
+        lastSubmission = null;
+    }
+}

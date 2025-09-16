@@ -1,0 +1,42 @@
+<div class="alert @GetAlertClass() alert-dismissible fade show" role="alert">
+    <i class="@GetIconClass()"></i>
+    @Message
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+@code {
+    [Parameter] public AlertType Type { get; set; } = AlertType.Info;
+    [Parameter] public string Message { get; set; } = "";
+
+    private string GetAlertClass()
+    {
+        return Type switch
+        {
+            AlertType.Success => "alert-success",
+            AlertType.Warning => "alert-warning",
+            AlertType.Danger => "alert-danger",
+            AlertType.Info => "alert-info",
+            _ => "alert-info"
+        };
+    }
+
+    private string GetIconClass()
+    {
+        return Type switch
+        {
+            AlertType.Success => "bi bi-check-circle-fill",
+            AlertType.Warning => "bi bi-exclamation-triangle-fill",
+            AlertType.Danger => "bi bi-exclamation-octagon-fill",
+            AlertType.Info => "bi bi-info-circle-fill",
+            _ => "bi bi-info-circle-fill"
+        };
+    }
+
+    public enum AlertType
+    {
+        Success,
+        Warning,
+        Danger,
+        Info
+    }
+}

@@ -1,0 +1,191 @@
+@page "/todo"
+@page "/todo-list"
+
+<PageTitle>Todo List</PageTitle>
+
+<h1>Todo List</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">My Tasks</h5>
+                <span class="badge bg-primary">@todos.Count(t => !t.IsCompleted) remaining</span>
+            </div>
+            <div class="card-body">
+                @if (todos.Count == 0)
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-check-circle text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">No tasks yet. Add one above to get started!</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group">
+                        @foreach (var todo in filteredTodos)
+                        {
+                            <div class="list-group-item @(todo.IsCompleted ? "list-group-item-light" : "")">
+                                <div class="d-flex w-100 justify-content-between align-items-center">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               @bind="todo.IsCompleted" />
+                                        <label class="form-check-label @(todo.IsCompleted ? "text-decoration-line-through text-muted" : "")">
+                                            @todo.Title
+                                        </label>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge @(todo.Priority == TodoPriority.High ? "bg-danger" : todo.Priority == TodoPriority.Medium ? "bg-warning" : "bg-success")">
+                                            @todo.GetPriorityText()
+                                        </span>
+                                        <button class="btn btn-sm btn-outline-danger" @onclick="@(() => DeleteTodo(todo))">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                @if (!string.IsNullOrEmpty(todo.Description))
+                                {
+                                    <p class="mb-1 text-muted small">@todo.Description</p>
+                                }
+                                @if (todo.DueDate.HasValue)
+                                {
+                                    <small class="text-muted">
+                                        Due: @todo.DueDate.Value.ToString("MMM dd, yyyy")
+                                    </small>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Add New Task</h5>
+            </div>
+            <div class="card-body">
+                <EditForm Model="@newTodo" OnValidSubmit="AddTodo">
+                    <DataAnnotationsValidator />
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Title *</label>
+                        <InputText @bind-Value="newTodo.Title" class="form-control" placeholder="Enter task title..." />
+                        <ValidationMessage For="@(() => newTodo.Title)" />
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <InputTextArea @bind-Value="newTodo.Description" class="form-control" rows="3" placeholder="Enter task description..." />
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <InputSelect @bind-Value="newTodo.Priority" class="form-control">
+                            <option value="@TodoPriority.Low">Low</option>
+                            <option value="@TodoPriority.Medium">Medium</option>
+                            <option value="@TodoPriority.High">High</option>
+                        </InputSelect>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Due Date</label>
+                        <InputDate @bind-Value="newTodo.DueDate" class="form-control" />
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-circle"></i> Add Task
+                    </button>
+                </EditForm>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">Filter Tasks</h6>
+            </div>
+            <div class="card-body">
+                <div class="btn-group w-100" role="group">
+                    <button class="btn @(filter == "all" ? "btn-primary" : "btn-outline-primary")" 
+                            @onclick="@(() => SetFilter("all"))">
+                        All
+                    </button>
+                    <button class="btn @(filter == "active" ? "btn-primary" : "btn-outline-primary")" 
+                            @onclick="@(() => SetFilter("active"))">
+                        Active
+                    </button>
+                    <button class="btn @(filter == "completed" ? "btn-primary" : "btn-outline-primary")" 
+                            @onclick="@(() => SetFilter("completed"))">
+                        Completed
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<TodoItem> todos = new();
+    private List<TodoItem> filteredTodos = new();
+    private TodoItem newTodo = new();
+    private string filter = "all";
+
+    protected override void OnInitialized()
+    {
+        // Load sample data
+        todos = new List<TodoItem>
+        {
+            new TodoItem { Id = 1, Title = "Learn Blazor", Description = "Complete the Microsoft Learn Blazor modules", IsCompleted = false, Priority = TodoPriority.High, DueDate = DateTime.Now.AddDays(7) },
+            new TodoItem { Id = 2, Title = "Build Todo App", Description = "Create a functional todo list application", IsCompleted = true, Priority = TodoPriority.Medium },
+            new TodoItem { Id = 3, Title = "Add Validation", Description = "Implement form validation for todo items", IsCompleted = false, Priority = TodoPriority.Medium, DueDate = DateTime.Now.AddDays(3) },
+            new TodoItem { Id = 4, Title = "Style Components", Description = "Make the todo list look professional", IsCompleted = false, Priority = TodoPriority.Low }
+        };
+        
+        ApplyFilter();
+    }
+
+    private void AddTodo()
+    {
+        if (todos.Count > 0)
+        {
+            newTodo.Id = todos.Max(t => t.Id) + 1;
+        }
+        else
+        {
+            newTodo.Id = 1;
+        }
+        
+        todos.Add(newTodo);
+        newTodo = new TodoItem();
+        ApplyFilter();
+    }
+
+    private void ToggleTodo(TodoItem todo)
+    {
+        ApplyFilter();
+    }
+
+    private void DeleteTodo(TodoItem todo)
+    {
+        todos.Remove(todo);
+        ApplyFilter();
+    }
+
+    private void SetFilter(string newFilter)
+    {
+        filter = newFilter;
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        filteredTodos = filter switch
+        {
+            "active" => todos.Where(t => !t.IsCompleted).ToList(),
+            "completed" => todos.Where(t => t.IsCompleted).ToList(),
+            _ => todos.ToList()
+        };
+    }
+}

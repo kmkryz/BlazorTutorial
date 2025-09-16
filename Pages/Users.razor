@@ -1,0 +1,88 @@
+@page "/users"
+@page "/users/list"
+@inject DataService DataService
+
+<PageTitle>Users</PageTitle>
+
+<h1>Users List</h1>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <input type="text" class="form-control" @bind="searchTerm" @onkeypress="@(e => { if (e.Key == "Enter") SearchUsers(); })" placeholder="Search users..." />
+            <button class="btn btn-outline-secondary" @onclick="SearchUsers">
+                Search
+            </button>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="btn-group" role="group">
+            <button class="btn @(sortBy == "name" ? "btn-primary" : "btn-outline-primary")" @onclick="@(() => SortBy("name"))">
+                Sort by Name
+            </button>
+            <button class="btn @(sortBy == "id" ? "btn-primary" : "btn-outline-primary")" @onclick="@(() => SortBy("id"))">
+                Sort by ID
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    @foreach (var user in filteredUsers)
+    {
+        <div class="col-md-4 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">@user.Name</h5>
+                    <p class="card-text">
+                        <strong>ID:</strong> @user.Id<br>
+                        <strong>Email:</strong> @user.Email<br>
+                        <strong>Join Date:</strong> @user.JoinDate.ToString("MMMM dd, yyyy")
+                    </p>
+                    <a href="/user/@user.Id" class="btn btn-primary">View Profile</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@if (filteredUsers.Count == 0)
+{
+    <div class="alert alert-info">
+        <h4>No users found</h4>
+        <p>Try adjusting your search criteria.</p>
+    </div>
+}
+
+@code {
+    private List<User> filteredUsers = new();
+    private string searchTerm = "";
+    private string sortBy = "name";
+
+    protected override void OnInitialized()
+    {
+        SearchUsers();
+    }
+
+    private void SearchUsers()
+    {
+        filteredUsers = DataService.SearchUsers(searchTerm);
+        SortUsers();
+    }
+
+    private void SortBy(string field)
+    {
+        sortBy = field;
+        SortUsers();
+    }
+
+    private void SortUsers()
+    {
+        filteredUsers = sortBy switch
+        {
+            "name" => filteredUsers.OrderBy(u => u.Name).ToList(),
+            "id" => filteredUsers.OrderBy(u => u.Id).ToList(),
+            _ => filteredUsers
+        };
+    }
+}

@@ -1,0 +1,93 @@
+@page "/admin/users"
+@layout AdminLayout
+@inject DataService DataService
+
+<PageTitle>Admin - Users</PageTitle>
+
+<h1>Manage Users</h1>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <div class="input-group">
+            <input type="text" class="form-control" @bind="searchTerm" @onkeypress="@(e => { if (e.Key == "Enter") SearchUsers(); })" placeholder="Search users..." />
+            <button class="btn btn-outline-secondary" @onclick="SearchUsers">
+                Search
+            </button>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <button class="btn btn-success" @onclick="AddUser">
+            Add New User
+        </button>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Join Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in filteredUsers)
+            {
+                <tr>
+                    <td>@user.Id</td>
+                    <td>@user.Name</td>
+                    <td>@user.Email</td>
+                    <td>@user.JoinDate.ToString("MMM dd, yyyy")</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" @onclick="@(() => EditUser(user.Id))">Edit</button>
+                        <button class="btn btn-sm btn-danger" @onclick="@(() => DeleteUser(user.Id))">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (filteredUsers.Count == 0)
+{
+    <div class="alert alert-info">
+        <h4>No users found</h4>
+        <p>Try adjusting your search criteria.</p>
+    </div>
+}
+
+@code {
+    private List<User> filteredUsers = new();
+    private string searchTerm = "";
+
+    protected override void OnInitialized()
+    {
+        SearchUsers();
+    }
+
+    private void SearchUsers()
+    {
+        filteredUsers = DataService.SearchUsers(searchTerm);
+    }
+
+    private void AddUser()
+    {
+        // In a real app, this would open a modal or navigate to an add user page
+        // For now, just show an alert
+    }
+
+    private void EditUser(int userId)
+    {
+        // In a real app, this would open an edit modal or navigate to an edit page
+        // For now, just show an alert
+    }
+
+    private void DeleteUser(int userId)
+    {
+        // In a real app, this would show a confirmation dialog and then delete
+        // For now, just show an alert
+    }
+}

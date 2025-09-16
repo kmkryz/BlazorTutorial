@@ -1,0 +1,110 @@
+@page "/products/{ProductId:int}"
+@inject DataService DataService
+@inject CartService CartService
+@inject NavigationManager Navigation
+
+<PageTitle>Product Details - @product?.Name</PageTitle>
+
+@if (ProductId <= 0)
+{
+    <div class="alert alert-danger">
+        <h4>Invalid Product ID</h4>
+        <p>The product ID must be a positive number.</p>
+        <a href="/products" class="btn btn-primary">Back to Products</a>
+    </div>
+}
+else if (product == null)
+{
+    <div class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Loading product details...</p>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h1 class="card-title">@product.Name</h1>
+                    <p class="card-text">@product.Description</p>
+                    <h4 class="text-primary">@product.GetFormattedPrice()</h4>
+                    <p class="text-muted">Category: @product.Category</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Product Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" @onclick="AddToCart">
+                            Add to Cart
+                        </button>
+                        <button class="btn btn-outline-secondary" @onclick="AddToWishlist">
+                            Add to Wishlist
+                        </button>
+                        <a href="/products" class="btn btn-outline-info">
+                            Back to Products
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    @if (showMessage)
+    {
+        <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
+            <strong>Success!</strong> @message
+            <button type="button" class="btn-close" @onclick="@(() => showMessage = false)"></button>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int ProductId { get; set; }
+    
+    private Product? product;
+    private bool showMessage = false;
+    private string message = "";
+
+    protected override void OnInitialized()
+    {
+        LoadProduct();
+    }
+
+    protected override void OnParametersSet()
+    {
+        LoadProduct();
+    }
+
+    private void LoadProduct()
+    {
+        if (ProductId > 0)
+        {
+            product = DataService.GetProduct(ProductId);
+        }
+    }
+
+    private void AddToCart()
+    {
+        if (product != null)
+        {
+            CartService.AddToCart(product);
+            showMessage = true;
+            message = $"{product.Name} has been added to your cart!";
+        }
+    }
+
+    private void AddToWishlist()
+    {
+        showMessage = true;
+        message = $"{product?.Name} has been added to your wishlist!";
+    }
+}

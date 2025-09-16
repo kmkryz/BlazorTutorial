@@ -1,0 +1,201 @@
+@page "/data-interaction"
+@inject HttpClient Http
+
+<PageTitle>Data Interaction</PageTitle>
+
+<h1>Data Interaction Demo</h1>
+
+<p>This component demonstrates how to interact with data in Blazor applications.</p>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>User Data</h5>
+            </div>
+            <div class="card-body">
+                @if (users == null)
+                {
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading users...</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group">
+                        @foreach (var user in users)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">@user.Name</h6>
+                                    <small>@user.Email</small>
+                                </div>
+                                <p class="mb-1">@user.Department</p>
+                                <small>ID: @user.Id</small>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Product Data</h5>
+            </div>
+            <div class="card-body">
+                @if (products == null)
+                {
+                    <div class="text-center">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading products...</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="list-group">
+                        @foreach (var product in products)
+                        {
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">@product.Name</h6>
+                                    <small class="text-success">$@product.Price.ToString("F2")</small>
+                                </div>
+                                <p class="mb-1">@product.Description</p>
+                                <small>Category: @product.Category</small>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Data Operations</h5>
+            </div>
+            <div class="card-body">
+                <div class="btn-group" role="group">
+                    <button class="btn btn-primary" @onclick="LoadUsers">Load Users</button>
+                    <button class="btn btn-success" @onclick="LoadProducts">Load Products</button>
+                    <button class="btn btn-warning" @onclick="LoadAllData">Load All Data</button>
+                    <button class="btn btn-secondary" @onclick="ClearData">Clear Data</button>
+                </div>
+
+                @if (!string.IsNullOrEmpty(statusMessage))
+                {
+                    <div class="alert alert-info mt-3">
+                        @statusMessage
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<User>? users;
+    private List<Product>? products;
+    private string statusMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Load initial data
+        await LoadAllData();
+    }
+
+    private Task LoadUsers()
+    {
+        try
+        {
+            statusMessage = "Loading users...";
+            users = GetSampleUsers();
+            statusMessage = $"Loaded {users.Count} users successfully!";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Error loading users: {ex.Message}";
+        }
+        return Task.CompletedTask;
+    }
+
+    private Task LoadProducts()
+    {
+        try
+        {
+            statusMessage = "Loading products...";
+            products = GetSampleProducts();
+            statusMessage = $"Loaded {products.Count} products successfully!";
+        }
+        catch (Exception ex)
+        {
+            statusMessage = $"Error loading products: {ex.Message}";
+        }
+        return Task.CompletedTask;
+    }
+
+    private async Task LoadAllData()
+    {
+        await LoadUsers();
+        await LoadProducts();
+        statusMessage = "All data loaded successfully!";
+    }
+
+    private void ClearData()
+    {
+        users = null;
+        products = null;
+        statusMessage = "Data cleared.";
+    }
+
+    private List<User> GetSampleUsers()
+    {
+        return new List<User>
+{
+new User { Id = 1, Name = "John Doe", Email = "john@example.com", Department = "Engineering" },
+new User { Id = 2, Name = "Jane Smith", Email = "jane@example.com", Department = "Marketing" },
+new User { Id = 3, Name = "Bob Johnson", Email = "bob@example.com", Department = "Sales" },
+new User { Id = 4, Name = "Alice Brown", Email = "alice@example.com", Department = "HR" }
+};
+    }
+
+    private List<Product> GetSampleProducts()
+    {
+        return new List<Product>
+{
+new Product { Id = 1, Name = "Laptop", Description = "High-performance laptop", Price = 999.99m, Category =
+"Electronics" },
+new Product { Id = 2, Name = "Mouse", Description = "Wireless mouse", Price = 29.99m, Category = "Electronics" },
+new Product { Id = 3, Name = "Desk", Description = "Office desk", Price = 199.99m, Category = "Furniture" },
+new Product { Id = 4, Name = "Chair", Description = "Ergonomic office chair", Price = 299.99m, Category = "Furniture" }
+};
+    }
+
+    public class User
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Email { get; set; } = "";
+        public string Department { get; set; } = "";
+    }
+
+    public class Product
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "";
+        public string Description { get; set; } = "";
+        public decimal Price { get; set; }
+        public string Category { get; set; } = "";
+    }
+}

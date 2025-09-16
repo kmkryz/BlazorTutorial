@@ -1,0 +1,86 @@
+@page "/user/{UserId:int}"
+@page "/user/{UserId:int}/profile"
+@page "/profile/{UserId:int}"
+@inject DataService DataService
+@inject NavigationManager Navigation
+
+<PageTitle>User Profile - @UserId</PageTitle>
+
+<h1>User Profile</h1>
+
+@if (user == null)
+{
+    <div class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Loading user profile...</p>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">User Information</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>User ID:</strong> @user.Id</p>
+                    <p><strong>Name:</strong> @user.Name</p>
+                    <p><strong>Email:</strong> @user.Email</p>
+                    <p><strong>Join Date:</strong> @user.JoinDate.ToString("MMMM dd, yyyy")</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" @onclick="@(() => NavigateToEdit())">
+                            Edit Profile
+                        </button>
+                        <button class="btn btn-secondary" @onclick="@(() => NavigateToSettings())">
+                            Settings
+                        </button>
+                        <a href="/users" class="btn btn-outline-info">
+                            Back to Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    @if (UserId > 100)
+    {
+        <div class="alert alert-warning mt-3">
+            <strong>Note:</strong> This is a demo user. User ID @UserId is greater than 100.
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int UserId { get; set; }
+    
+    private User? user;
+
+    protected override void OnInitialized()
+    {
+        user = DataService.GetUser(UserId);
+    }
+
+    private void NavigateToEdit()
+    {
+        Navigation.NavigateTo($"/user/{UserId}/edit");
+    }
+
+    private void NavigateToSettings()
+    {
+        Navigation.NavigateTo($"/user/{UserId}/settings");
+    }
+}

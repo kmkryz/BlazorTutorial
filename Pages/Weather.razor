@@ -1,0 +1,126 @@
+@page "/weather"
+@inject HttpClient Http
+@inject ILogger<Weather> Logger
+
+<PageTitle>Weather Forecast</PageTitle>
+
+<h1>Weather Forecast</h1>
+
+<p>This component demonstrates fetching data from the server.</p>
+
+@if (forecasts == null)
+{
+    <div class="text-center">
+        <div class="spinner-border" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Loading weather data...</p>
+    </div>
+}
+else
+{
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <button class="btn btn-outline-primary" @onclick="RefreshWeather">
+                <i class="bi bi-arrow-clockwise"></i> Refresh Weather
+            </button>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="text-muted">Last updated: @lastUpdated.ToString("MMM dd, yyyy HH:mm")</span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Temp (C)</th>
+                    <th>Temp (F)</th>
+                    <th>Summary</th>
+                    <th>Weather Icon</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var forecast in forecasts)
+                {
+                    <tr>
+                        <td>@forecast.Date.ToShortDateString()</td>
+                        <td>@forecast.TemperatureC</td>
+                        <td>@forecast.TemperatureF</td>
+                        <td>@forecast.Summary</td>
+                        <td>
+                            <i class="@GetWeatherIcon(forecast.Summary)" style="font-size: 1.5rem;"></i>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (errorMessage != null)
+{
+    <div class="alert alert-danger">
+        <strong>Error loading weather data:</strong> @errorMessage
+    </div>
+}
+
+@code {
+    private WeatherForecast[]? forecasts;
+    private string? errorMessage;
+    private DateTime lastUpdated = DateTime.Now;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadWeatherData();
+    }
+
+    private async Task LoadWeatherData()
+    {
+        try
+        {
+            errorMessage = null;
+            Logger.LogInformation("Loading weather data...");
+
+            forecasts = await Http.GetFromJsonAsync<WeatherForecast[]>("sample-data/weather.json");
+            lastUpdated = DateTime.Now;
+
+            Logger.LogInformation("Weather data loaded successfully. {Count} forecasts received.", forecasts?.Length ?? 0);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            Logger.LogError(ex, "Error loading weather data");
+        }
+    }
+
+    private async Task RefreshWeather()
+    {
+        await LoadWeatherData();
+    }
+
+    private string GetWeatherIcon(string? summary)
+    {
+        if (string.IsNullOrEmpty(summary))
+            return "bi bi-question-circle text-muted";
+
+        return summary.ToLower() switch
+        {
+            var s when s.Contains("sunny") || s.Contains("clear") => "bi bi-sun text-warning",
+            var s when s.Contains("cloud") => "bi bi-cloud text-secondary",
+            var s when s.Contains("rain") => "bi bi-cloud-rain text-primary",
+            var s when s.Contains("snow") => "bi bi-snow text-info",
+            var s when s.Contains("storm") => "bi bi-lightning text-danger",
+            _ => "bi bi-question-circle text-muted"
+        };
+    }
+
+    public class WeatherForecast
+    {
+        public DateOnly Date { get; set; }
+        public int TemperatureC { get; set; }
+        public string? Summary { get; set; }
+        public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+    }
+}

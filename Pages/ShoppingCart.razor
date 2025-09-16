@@ -1,0 +1,117 @@
+@page "/cart"
+@inject CartService CartService
+@inject NavigationManager Navigation
+
+<PageTitle>Shopping Cart</PageTitle>
+
+<h1>Shopping Cart</h1>
+
+@if (cartItems.Count == 0)
+{
+    <div class="alert alert-info">
+        <h4>Your cart is empty</h4>
+        <p>Add some products to get started!</p>
+        <a href="/products" class="btn btn-primary">Browse Products</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-8">
+            @foreach (var item in cartItems)
+            {
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="card-title">@item.Product.Name</h5>
+                                <p class="card-text">@item.Product.Description</p>
+                                <p class="card-text">
+                                    <strong>Price:</strong> @item.Product.GetFormattedPrice() each
+                                </p>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="input-group mb-2" style="width: 120px;">
+                                    <button class="btn btn-outline-secondary" @onclick="@(() => UpdateQuantity(item.Product.Id, item.Quantity - 1))">-</button>
+                                    <input type="number" class="form-control text-center" value="@item.Quantity" @onchange="@(async (e) => { var value = int.Parse(e.Value?.ToString() ?? "1"); UpdateQuantity(item.Product.Id, value); })" min="1" />
+                                    <button class="btn btn-outline-secondary" @onclick="@(() => UpdateQuantity(item.Product.Id, item.Quantity + 1))">+</button>
+                                </div>
+                                <p class="card-text">
+                                    <strong>Total: @item.GetFormattedTotalPrice()</strong>
+                                </p>
+                                <button class="btn btn-danger btn-sm" @onclick="@(() => RemoveItem(item.Product.Id))">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Items:</strong> @CartService.GetTotalItems()</p>
+                    <p><strong>Total:</strong> @CartService.GetFormattedTotalPrice()</p>
+                    <div class="d-grid gap-2 mt-3">
+                        <button class="btn btn-success" @onclick="Checkout">
+                            Proceed to Checkout
+                        </button>
+                        <button class="btn btn-outline-danger" @onclick="ClearCart">
+                            Clear Cart
+                        </button>
+                        <a href="/products" class="btn btn-outline-primary">
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<CartItem> cartItems = new();
+
+    protected override void OnInitialized()
+    {
+        CartService.OnCartChanged += RefreshCart;
+        RefreshCart();
+    }
+
+    private void RefreshCart()
+    {
+        cartItems = CartService.GetCartItems();
+        StateHasChanged();
+    }
+
+    private void UpdateQuantity(int productId, int quantity)
+    {
+        CartService.UpdateQuantity(productId, quantity);
+    }
+
+    private void RemoveItem(int productId)
+    {
+        CartService.RemoveFromCart(productId);
+    }
+
+    private void ClearCart()
+    {
+        CartService.ClearCart();
+    }
+
+    private void Checkout()
+    {
+        // In a real app, this would navigate to a checkout page
+        Navigation.NavigateTo("/checkout");
+    }
+
+    public void Dispose()
+    {
+        CartService.OnCartChanged -= RefreshCart;
+    }
+}
